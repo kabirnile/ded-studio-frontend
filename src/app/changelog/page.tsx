@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CheckCircle2, Sparkles } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { SUPPORTED_LANGUAGES } from "@/data/showcase";
+import { AppleButton } from "@/components/ui/AppleButton";
+import { BlurText } from "@/components/motion/BlurText";
+import { CinematicBlurSection } from "@/components/motion/CinematicBlurSection";
 
 export const metadata: Metadata = {
   title: "Changelog",
@@ -22,58 +23,60 @@ const HIGHLIGHTS = [
 
 export default function ChangelogPage() {
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:px-8">
-      <div className="mb-12">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#6D9EFD]/25 bg-[#0052EE]/10 px-3.5 py-1 text-xs font-medium text-[#8BB4FF]">
-          <Sparkles className="h-3.5 w-3.5" />
-          Release Notes
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Changelog
-        </h1>
-        <p className="mt-3 text-base text-slate-400">
-          Updates, native Windows engine milestones, and improvements in DED Studio.
+    <div className="mx-auto w-full max-w-[820px] px-4 pb-24 pt-24 sm:px-6 sm:pt-28">
+      <div className="mb-14">
+        <p className="text-[12px] tracking-[0.04em] text-[#5C5C61]">Release Notes</p>
+        <BlurText
+          as="h1"
+          priority
+          text="Release <em>notes</em>"
+          className="mt-3 font-display text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F5F7] sm:text-[52px]"
+        />
+        <p className="mt-4 text-[15px] leading-[1.6] text-[#86868B] sm:text-[17px]">
+          Windows engine milestones and updates shipped in DED Studio.
         </p>
       </div>
 
-      <div className="obsidian-card rounded-3xl p-6 sm:p-10">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-6">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="rounded-xl bg-[#0052EE] px-3 py-1 font-mono text-sm font-bold text-white">
-                v{SITE_CONFIG.version}
-              </span>
-              <h2 className="font-display text-2xl font-bold text-white">
-                Initial Windows Public Release
-              </h2>
+      <CinematicBlurSection plateau={[0.1, 0.9]}>
+        <div className="relative border-l border-white/[0.12] pl-6 sm:pl-8">
+          <span
+            aria-hidden="true"
+            className="absolute -left-[4.5px] top-1.5 h-2 w-2 rounded-full bg-[#F5F5F7]"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="rounded-full border border-white/[0.14] bg-[#141416] px-3 py-0.5 font-mono text-[12px] font-medium text-[#F5F5F7]">
+                  v{SITE_CONFIG.version}
+                </span>
+                <h2 className="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#F5F5F7]">
+                  Initial Windows Public Release
+                </h2>
+              </div>
+              <p className="mt-2 text-[13px] text-[#86868B]">
+                Released {SITE_CONFIG.effectiveDate} · Published by {SITE_CONFIG.companyName}
+              </p>
             </div>
-            <p className="mt-2 text-sm text-slate-400">
-              Released {SITE_CONFIG.effectiveDate} · Published by {SITE_CONFIG.companyName}
-            </p>
-          </div>
-          <div className="flex gap-2.5">
-            <Link
-              href="/download"
-              className="inline-flex min-h-[40px] items-center rounded-xl bg-white/[0.07] px-4 text-xs font-semibold text-white hover:bg-white/[0.12]"
-            >
+            <AppleButton variant="solid-dark" size="sm" href="/download">
               Download v{SITE_CONFIG.version}
-            </Link>
+            </AppleButton>
+          </div>
+
+          <ul className="mt-6 space-y-3.5 text-[15px] leading-[1.6] text-[#86868B]">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item} className="flex items-start gap-3">
+                <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-white/40" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 rounded-2xl border border-white/[0.07] bg-[#0D0D0F] p-4 font-mono text-[12px] text-[#86868B]">
+            SHA-256 ({SITE_CONFIG.exeFileName}): {SITE_CONFIG.exeSha256}
           </div>
         </div>
-
-        <ul className="mt-6 space-y-3.5 text-sm text-slate-300 sm:text-base">
-          {HIGHLIGHTS.map((item) => (
-            <li key={item} className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#6D9EFD]" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-8 rounded-2xl border border-white/10 bg-[#06070b] p-4 font-mono text-xs text-slate-400">
-          SHA-256 ({SITE_CONFIG.exeFileName}): {SITE_CONFIG.exeSha256}
-        </div>
-      </div>
+      </CinematicBlurSection>
     </div>
   );
 }

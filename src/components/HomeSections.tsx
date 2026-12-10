@@ -1,363 +1,340 @@
-import Link from "next/link";
 import {
   Camera,
   Check,
-  Download,
   Film,
   FolderKanban,
   Globe,
-  HardDriveDownload,
   Lock,
   Mic,
   Monitor,
-  ShieldCheck,
   Sliders,
   X as XIcon,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { SUPPORTED_LANGUAGES } from "@/data/showcase";
 import { MicrosoftStoreIcon, WindowsIcon } from "@/components/Icons";
+import { AppleButton } from "@/components/ui/AppleButton";
+import { CinematicBlurSection } from "@/components/motion/CinematicBlurSection";
+import { BlurText } from "@/components/motion/BlurText";
+import { MagneticWrap } from "@/components/motion/MagneticWrap";
 
 const BENTO_FEATURES = [
   {
     icon: Monitor,
-    title: "Native WGC Windows Capture",
+    title: "Native WGC Capture",
     description:
-      "Built on Windows Graphics Capture (wgc-capture) for low-overhead, crisp display and per-window capture on Windows 10 & 11.",
-    badge: "wgc-capture",
+      "Low-overhead display and per-window capture built directly on Windows Graphics Capture.",
   },
   {
     icon: Camera,
     title: "Dynamic Webcam Bubble",
     description:
-      "Round or rounded-rect facecam overlays that smoothly shrink out of your cursor's path during zoomed product walkthroughs.",
-    badge: "Smart Framing",
+      "Facecam layers that shrink automatically out of your cursor path during product zooms.",
   },
   {
     icon: Mic,
-    title: "Crystal Audio & Local Captions",
+    title: "Local Audio & Captions",
     description:
-      "Dual-track microphone and system audio recording paired with on-device speech captions—zero cloud audio uploads.",
-    badge: "Local Whisper",
+      "Dual microphone and system audio tracks paired with on-device speech transcription.",
   },
   {
     icon: Sliders,
-    title: "Precision Timeline Editor",
+    title: "Precision Timeline",
     description:
-      "Adjust 1.5x–3x zoom timing, trim segments, tune speed ramps, and style motion blur directly on an intuitive multi-track timeline.",
-    badge: "Non-Destructive",
+      "Refine 1.5x–3x zoom blocks, speed ramps, trims, and motion blur non-destructively.",
   },
   {
     icon: FolderKanban,
-    title: "Portable .deducia Projects",
+    title: "Portable .deducia Files",
     description:
-      "Every raw screen take, cursor trace, audio track, and zoom keyframe saves cleanly into a single .deducia project file.",
-    badge: ".deducia",
+      "Save every screen take, cursor trace, audio stem, and zoom keyframe in one workspace file.",
   },
   {
     icon: Film,
-    title: "4K 60fps MP4 & GIF Export",
+    title: "4K 60fps MP4 & GIF",
     description:
-      "Export crisp hardware-encoded MP4s up to 4K 60fps or seamless looping GIFs with zero watermarks and commercial rights included.",
-    badge: "Zero Watermark",
+      "Hardware-accelerated 4K MP4 and looping GIF export with commercial rights included.",
   },
   {
     icon: Globe,
     title: "13 Built-In Languages",
-    description: `Localized UI out of the box including ${SUPPORTED_LANGUAGES.slice(0, 6).join(", ")}, and 7 more languages worldwide.`,
-    badge: "13 Locales",
+    description: `Localized out of the box across ${SUPPORTED_LANGUAGES.slice(0, 4).join(", ")}, and 9 more.`,
   },
   {
     icon: Lock,
-    title: "100% Offline Local-First Privacy",
+    title: "100% Local Privacy",
     description:
-      "No forced login wall, no telemetry traps, and zero remote rendering queues. Your recordings stay strictly on your PC.",
-    badge: "Private by Design",
+      "Zero cloud upload queues, zero login walls, and zero watermarks on your recordings.",
   },
-];
+] as const;
 
 const WORKFLOW_STEPS = [
   {
     step: "01",
     title: "Pick Source & Record",
-    body: "Select an entire monitor, specific window, or custom region—with microphone, system sound, and webcam synced from frame zero.",
+    body: "Capture a display, window, or region with microphone, system sound, and webcam synced from frame zero.",
   },
   {
     step: "02",
-    title: "Auto-Zoom & Style",
-    body: "DED Studio automatically builds smooth zooms from your clicks. Customize wallpapers, padding, cursor scale, and captions in seconds.",
+    title: "Auto-Style & Edit",
+    body: "DED Studio builds smooth click-driven zooms. Adjust wallpapers, radius, cursor scale, and captions.",
   },
   {
     step: "03",
     title: "Export 4K MP4 or GIF",
-    body: "Render watermark-free 60fps MP4 videos up to 4K or looping GIFs for YouTube, X, documentation, and product launches.",
+    body: "Render watermark-free 60fps MP4 videos up to 4K or looping GIFs for YouTube, X, and product launches.",
   },
-];
+] as const;
 
 const COMPARISON_ROWS = [
   {
     feature: "Price & Licensing",
     ded: "₹0 Free Forever (GNU AGPL-3.0)",
-    paid: "$9 – $29 / mo recurring subscriptions",
-    dedGood: true,
+    paid: "$9 – $29 / mo subscriptions",
   },
   {
     feature: "Native Windows 10 & 11",
     ded: "WGC native + Microsoft Store MSIX",
-    paid: "macOS-only or heavy web wrappers",
-    dedGood: true,
+    paid: "macOS-only or web wrappers",
   },
   {
-    feature: "4K 60fps & Commercial Use",
-    ded: "Unlocked for all personal & client work",
-    paid: "Often paywalled behind Pro tiers",
-    dedGood: true,
+    feature: "Commercial Use & 4K 60fps",
+    ded: "Included for personal & client work",
+    paid: "Paywalled behind Pro plans",
   },
   {
     feature: "Watermarks & Login Walls",
-    ded: "Zero watermarks · Offline from launch",
-    paid: "Account required · Watermarks on free tier",
-    dedGood: true,
+    ded: "Zero watermarks · Offline on launch",
+    paid: "Account or watermark limits",
   },
   {
-    feature: "Privacy & Local Storage",
+    feature: "Privacy & Open Format",
     ded: "100% local .deducia project storage",
-    paid: "Cloud telemetry & external processing",
-    dedGood: true,
+    paid: "Cloud telemetry & lock-in",
   },
-];
+] as const;
 
 export function BentoAndWorkflowSection() {
+  const topRow = BENTO_FEATURES.slice(0, 4);
+  const bottomRow = BENTO_FEATURES.slice(4, 8);
+
   return (
     <>
-      {/* 8-Card Bento Feature Grid */}
-      <section className="relative py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6D9EFD]">
-              Engineered for Windows Creators
+      {/* Rearranged 2x4 Minimal Bento Grid */}
+      <section className="relative px-4 sm:px-6">
+        <div className="mx-auto max-w-[1140px]">
+          <CinematicBlurSection className="mx-auto max-w-[640px] text-center">
+            <BlurText
+              as="h2"
+              text="Everything built for <em>Windows</em> creators"
+              className="font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.028em] text-[#F5F5F7] sm:text-[44px] lg:text-[50px]"
+            />
+            <p className="mt-4 text-[15px] leading-[1.6] text-[#86868B] sm:text-[17px]">
+              Native desktop performance without subscriptions, telemetry, or export watermarks.
             </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Everything you need in one studio.
-            </h2>
-            <p className="mt-4 text-base text-slate-400 sm:text-lg">
-              Native performance without cloud lock-in, subscriptions, or export watermarks.
-            </p>
-          </div>
+          </CinematicBlurSection>
 
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {BENTO_FEATURES.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="obsidian-card obsidian-card-hover flex flex-col justify-between rounded-2xl p-6"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#6D9EFD]/25 bg-[#0052EE]/15 text-[#8BB4FF]">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-300">
-                        {item.badge}
-                      </span>
-                    </div>
-                    <h3 className="mt-5 font-display text-lg font-bold text-white">
+          <div className="mt-12 space-y-4">
+            <CinematicBlurSection className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {topRow.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-[24px] border border-white/[0.07] bg-[#0D0D0F] p-7 transition-colors duration-200 hover:border-white/[0.15]"
+                  >
+                    <Icon className="h-[19px] w-[19px] text-[#D1D1D6]" />
+                    <h3 className="mt-5 font-sans text-[16px] font-medium tracking-[-0.015em] text-[#F5F5F7]">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                    <p className="mt-2 text-[14px] leading-[1.55] text-[#86868B]">
                       {item.description}
                     </p>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </CinematicBlurSection>
+
+            <CinematicBlurSection className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {bottomRow.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-[24px] border border-white/[0.07] bg-[#0D0D0F] p-7 transition-colors duration-200 hover:border-white/[0.15]"
+                  >
+                    <Icon className="h-[19px] w-[19px] text-[#D1D1D6]" />
+                    <h3 className="mt-5 font-sans text-[16px] font-medium tracking-[-0.015em] text-[#F5F5F7]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-[14px] leading-[1.55] text-[#86868B]">
+                      {item.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </CinematicBlurSection>
           </div>
         </div>
       </section>
 
-      {/* 3-Step Workflow Strip */}
-      <section className="relative border-y border-white/[0.06] bg-[#08090d] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6D9EFD]">
-              3-Step Studio Flow
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              From raw screen to finished launch video.
-            </h2>
-          </div>
+      {/* 3-Step Minimalist Workflow Strip */}
+      <section className="relative px-4 sm:px-6">
+        <div className="mx-auto max-w-[1140px]">
+          <CinematicBlurSection className="mx-auto max-w-[600px] text-center">
+            <BlurText
+              as="h2"
+              text="From raw screen to <em>finished</em> launch"
+              className="font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.028em] text-[#F5F5F7] sm:text-[42px]"
+            />
+          </CinematicBlurSection>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <CinematicBlurSection className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
             {WORKFLOW_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="obsidian-card relative rounded-2xl p-6 sm:p-7"
+                className="rounded-[24px] border border-white/[0.07] bg-[#0D0D0F] p-7"
               >
-                <div className="font-mono text-xs font-bold tracking-widest text-[#6D9EFD]">
-                  STEP {item.step}
-                </div>
-                <h3 className="mt-3 font-display text-xl font-bold text-white">
+                <span className="font-mono text-[12px] text-[#5C5C61]">{item.step}</span>
+                <h3 className="mt-4 font-sans text-[17px] font-medium tracking-[-0.015em] text-[#F5F5F7]">
                   {item.title}
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-400">
-                  {item.body}
-                </p>
+                <p className="mt-2 text-[14px] leading-[1.55] text-[#86868B]">{item.body}</p>
               </div>
             ))}
-          </div>
+          </CinematicBlurSection>
         </div>
       </section>
 
-      {/* Why DED Studio Comparison Card */}
-      <section id="why-ded-studio" className="relative scroll-mt-20 py-16 sm:py-24">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6D9EFD]">
-              Why DED Studio?
+      {/* Monochrome Comparison Spec Card */}
+      <section id="why-ded-studio" className="relative scroll-mt-24 px-4 sm:px-6">
+        <div className="mx-auto max-w-[960px]">
+          <CinematicBlurSection className="mx-auto max-w-[600px] text-center">
+            <BlurText
+              as="h2"
+              text="Free forever vs. <em>monthly</em> paywalls"
+              className="font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.028em] text-[#F5F5F7] sm:text-[44px]"
+            />
+            <p className="mt-4 text-[15px] leading-[1.6] text-[#86868B] sm:text-[17px]">
+              Studio-grade screen motion without recurring seat taxes or cloud accounts.
             </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Free forever vs. monthly paywalls.
-            </h2>
-            <p className="mt-4 text-base text-slate-400">
-              Studio-grade screen motion shouldn’t require a recurring seat tax or cloud account.
-            </p>
-          </div>
+          </CinematicBlurSection>
 
-          <div className="obsidian-card mt-10 overflow-hidden rounded-3xl">
-            <div className="grid grid-cols-1 border-b border-white/[0.08] bg-white/[0.025] px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400 sm:grid-cols-12 sm:px-7">
-              <div className="sm:col-span-4">Capability</div>
-              <div className="hidden text-[#8BB4FF] sm:col-span-4 sm:block">DED Studio v1.0.0</div>
-              <div className="hidden text-slate-500 sm:col-span-4 sm:block">Paid Recorders</div>
+          <CinematicBlurSection
+            plateau={[0.16, 0.84]}
+            className="mt-10 overflow-hidden rounded-[28px] border border-white/[0.07] bg-[#0E0E10]"
+          >
+            <div className="grid grid-cols-1 border-b border-white/[0.07] px-6 py-4 text-[12px] font-medium text-[#5C5C61] sm:grid-cols-12 sm:px-8">
+              <div className="sm:col-span-4">Specification</div>
+              <div className="hidden text-[#F5F5F7] sm:col-span-4 sm:block">DED Studio</div>
+              <div className="hidden sm:col-span-4 sm:block">Paid Recorders</div>
             </div>
+
             <div className="divide-y divide-white/[0.06]">
               {COMPARISON_ROWS.map((row) => (
                 <div
                   key={row.feature}
-                  className="grid grid-cols-1 gap-3 px-5 py-4 sm:grid-cols-12 sm:items-center sm:px-7 sm:py-5"
+                  className="grid grid-cols-1 gap-3 px-6 py-5 sm:grid-cols-12 sm:items-center sm:px-8"
                 >
-                  <div className="font-display text-sm font-semibold text-white sm:col-span-4 sm:text-base">
+                  <div className="font-sans text-[15px] font-medium text-[#F5F5F7] sm:col-span-4">
                     {row.feature}
                   </div>
-                  <div className="flex items-start gap-2 text-sm text-emerald-300 sm:col-span-4">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <div className="flex items-start gap-2 text-[14px] text-[#D1D1D6] sm:col-span-4">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#F5F5F7]" />
                     <span>{row.ded}</span>
                   </div>
-                  <div className="flex items-start gap-2 text-sm text-slate-500 sm:col-span-4">
-                    <XIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-600" />
+                  <div className="flex items-start gap-2 text-[14px] text-[#5C5C61] sm:col-span-4">
+                    <XIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#5C5C61]" />
                     <span>{row.paid}</span>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </CinematicBlurSection>
         </div>
       </section>
 
-      {/* Dual Download Hub Section */}
-      <section id="download-hub" className="relative scroll-mt-20 py-12 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6D9EFD]">
-              Install on Windows 10 & 11
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Choose your preferred installer.
-            </h2>
-          </div>
+      {/* Dual Download Cards */}
+      <section id="download-hub" className="relative scroll-mt-24 px-4 sm:px-6">
+        <div className="mx-auto max-w-[1040px]">
+          <CinematicBlurSection className="mx-auto max-w-[600px] text-center">
+            <BlurText
+              as="h2"
+              text="Install on <em>Windows</em> 10 & 11"
+              className="font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.028em] text-[#F5F5F7] sm:text-[44px]"
+            />
+          </CinematicBlurSection>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {/* Microsoft Store Card */}
-            <div className="obsidian-card obsidian-card-hover flex flex-col justify-between rounded-3xl p-6 sm:p-8">
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.06]">
-                    <MicrosoftStoreIcon className="h-6 w-6 text-white" />
-                  </div>
-                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-                    Recommended for Most Users
-                  </span>
-                </div>
-                <h3 className="mt-5 font-display text-2xl font-bold text-white">
-                  Microsoft Store
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  Official signed MSIX package (<code className="font-mono text-slate-300">{SITE_CONFIG.msStoreProductId}</code>) by{" "}
-                  {SITE_CONFIG.companyName}. Includes automatic Store updates and zero Windows
-                  SmartScreen friction.
-                </p>
-                <ul className="mt-5 space-y-2 text-sm text-slate-300">
-                  <li className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-[#6D9EFD]" />
-                    Microsoft Partner Center verified publisher
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#6D9EFD]" />
-                    Seamless background updates & clean uninstall
-                  </li>
-                </ul>
-              </div>
-              <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
-                <a
-                  href={SITE_CONFIG.msStoreUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-5 py-3 text-sm font-semibold text-white transition-all hover:border-white/30 hover:bg-white/[0.12]"
-                >
-                  <MicrosoftStoreIcon className="h-4 w-4" />
-                  <span>Open in Microsoft Store</span>
-                </a>
-              </div>
-            </div>
-
+          <CinematicBlurSection
+            plateau={[0.16, 0.84]}
+            className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2"
+          >
             {/* Direct .exe Installer Card */}
-            <div className="obsidian-card obsidian-card-hover relative flex flex-col justify-between overflow-hidden rounded-3xl border-[#0052EE]/35 p-6 sm:p-8">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#0052EE]/20 blur-3xl"
-              />
-              <div className="relative">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0052EE] text-white shadow-[0_0_24px_rgba(0,82,238,0.45)]">
-                    <HardDriveDownload className="h-6 w-6" />
-                  </div>
-                  <span className="rounded-full border border-[#6D9EFD]/30 bg-[#0052EE]/15 px-3 py-1 font-mono text-xs font-medium text-[#9CC0FF]">
-                    v{SITE_CONFIG.version} · {SITE_CONFIG.exeSizeLabel}
-                  </span>
+            <div className="flex flex-col justify-between rounded-[28px] border border-white/[0.08] bg-[#111113] p-7 sm:p-9">
+              <div>
+                <div className="flex items-center justify-between text-[12px] text-[#5C5C61]">
+                  <span>Standalone x64 Installer</span>
+                  <span className="font-mono">{SITE_CONFIG.exeSizeLabel}</span>
                 </div>
-                <h3 className="mt-5 font-display text-2xl font-bold text-white">
-                  Direct Windows Installer (.exe)
+                <h3 className="mt-4 font-display text-[26px] font-semibold tracking-[-0.02em] text-[#F5F5F7]">
+                  Direct Windows .exe
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  Standalone x64 NSIS installer hosted directly on GitHub Releases for instant
-                  offline deployment across Windows 10 & 11 machines.
+                <p className="mt-2.5 text-[14px] leading-[1.6] text-[#86868B]">
+                  Standalone NSIS setup from GitHub Releases for instant offline installation across
+                  Windows 10 and Windows 11.
                 </p>
-                <div className="mt-4 rounded-xl border border-white/10 bg-[#06070b] p-3">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                    SHA-256 Checksum ({SITE_CONFIG.exeFileName})
-                  </div>
-                  <div className="mt-1 truncate font-mono text-xs text-slate-300">
+                <div className="mt-5 rounded-2xl border border-white/[0.06] bg-[#0A0A0B] px-4 py-3">
+                  <div className="text-[11px] text-[#5C5C61]">SHA-256</div>
+                  <div className="mt-1 truncate font-mono text-[12px] text-[#86868B]">
                     {SITE_CONFIG.exeSha256}
                   </div>
                 </div>
               </div>
-              <div className="relative mt-7 flex flex-col gap-2.5 sm:flex-row">
-                <a
-                  href={SITE_CONFIG.exeDownloadUrl}
-                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#0052EE] px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(0,82,238,0.45)] transition-all hover:bg-[#2B70FF]"
-                >
-                  <Download className="h-4 w-4" />
-                  <span>Download .exe ({SITE_CONFIG.exeSizeLabel})</span>
-                </a>
-                <Link
-                  href="/download"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm font-medium text-slate-200 transition-colors hover:bg-white/[0.08]"
-                >
-                  All Checksums
-                </Link>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <AppleButton variant="solid-dark" size="md" href={SITE_CONFIG.exeDownloadUrl}>
+                  <WindowsIcon className="h-3.5 w-3.5 shrink-0" />
+                  <span>Download .exe</span>
+                </AppleButton>
+                <AppleButton variant="quiet-dark" size="md" href="/download">
+                  Verify SHA-256
+                </AppleButton>
               </div>
             </div>
-          </div>
+
+            {/* Microsoft Store Card */}
+            <div className="flex flex-col justify-between rounded-[28px] border border-white/[0.08] bg-[#111113] p-7 sm:p-9">
+              <div>
+                <div className="flex items-center justify-between text-[12px] text-[#5C5C61]">
+                  <span>Signed MSIX Package</span>
+                  <span className="font-mono">{SITE_CONFIG.msStoreProductId}</span>
+                </div>
+                <h3 className="mt-4 font-display text-[26px] font-semibold tracking-[-0.02em] text-[#F5F5F7]">
+                  Microsoft Store
+                </h3>
+                <p className="mt-2.5 text-[14px] leading-[1.6] text-[#86868B]">
+                  Published directly by {SITE_CONFIG.companyName} with automatic Store updates and
+                  zero Windows SmartScreen prompts.
+                </p>
+                <div className="mt-5 rounded-2xl border border-white/[0.06] bg-[#0A0A0B] px-4 py-3">
+                  <div className="text-[11px] text-[#5C5C61]">Publisher</div>
+                  <div className="mt-1 truncate text-[12px] text-[#86868B]">
+                    {SITE_CONFIG.companyName} · Verified Store Release
+                  </div>
+                </div>
+              </div>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <AppleButton
+                  variant="solid-dark"
+                  size="md"
+                  href={SITE_CONFIG.msStoreUrl}
+                  external
+                >
+                  <MicrosoftStoreIcon className="h-4 w-4 shrink-0" />
+                  <span>Get on Microsoft Store</span>
+                </AppleButton>
+              </div>
+            </div>
+          </CinematicBlurSection>
         </div>
       </section>
     </>
@@ -366,51 +343,56 @@ export function BentoAndWorkflowSection() {
 
 export function FinalCtaSection() {
   return (
-    <section className="relative py-16 sm:py-24">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="obsidian-card relative overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-12 sm:py-16">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-0 h-64 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0052EE]/25 blur-3xl"
+    <section className="px-4 py-20 text-center sm:px-6 sm:py-28">
+      <CinematicBlurSection plateau={[0.14, 0.86]} className="mx-auto max-w-[760px]">
+        <div className="mx-auto mb-6 h-11 w-11 overflow-hidden rounded-xl bg-white">
+          <img
+            src="/brand/ded-studio-logo.png"
+            alt="DED Studio Logo"
+            className="h-full w-full object-contain"
+            width={44}
+            height={44}
           />
-          <div className="relative flex flex-col items-center">
-            <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-[0_8px_32px_rgba(0,82,238,0.38)] ring-2 ring-white/25">
-              <img
-                src="/brand/ded-studio-icon-192.png"
-                alt="DED Studio Logo"
-                className="h-full w-full object-contain"
-                width={64}
-                height={64}
-              />
-            </div>
-            <h2 className="mt-6 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Ready to record something unforgettable?
-            </h2>
-            <p className="mt-4 max-w-xl text-base text-slate-300 sm:text-lg">
-              Download DED Studio free for Windows 10 & 11 today. Zero watermarks, zero accounts,
-              and 4K 60fps export included out of the box.
-            </p>
-            <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-              <a
-                href={SITE_CONFIG.exeDownloadUrl}
-                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#0052EE] px-7 py-3.5 text-base font-semibold text-white shadow-[0_0_32px_rgba(0,82,238,0.5)] transition-all hover:bg-[#2B70FF] hover:shadow-[0_0_40px_rgba(43,112,255,0.65)] sm:w-auto"
-              >
-                <WindowsIcon className="h-4 w-4" />
-                <span>Download for Windows (.exe)</span>
-              </a>
-              <a
-                href={SITE_CONFIG.msStoreUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.06] px-7 py-3.5 text-base font-medium text-white transition-all hover:border-white/30 hover:bg-white/[0.11] sm:w-auto"
-              >
-                <MicrosoftStoreIcon className="h-4 w-4" />
-                <span>Get it on Microsoft Store</span>
-              </a>
-            </div>
-          </div>
         </div>
-      </div>
+
+        <BlurText
+          as="h2"
+          text="Start recording <em>beautifully</em>."
+          className="font-display text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] text-[#F5F5F7] sm:text-[52px] lg:text-[60px]"
+        />
+
+        <p className="mx-auto mt-4 max-w-[460px] text-[15px] leading-[1.6] text-[#86868B] sm:text-[17px]">
+          Free forever for Windows 10 and 11. Zero watermarks, zero accounts, and 4K 60fps export
+          ready from frame one.
+        </p>
+
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <MagneticWrap className="w-full sm:w-auto">
+            <AppleButton
+              variant="solid-dark"
+              size="md"
+              href={SITE_CONFIG.exeDownloadUrl}
+              className="w-full sm:w-auto"
+            >
+              <WindowsIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>Download for Windows</span>
+            </AppleButton>
+          </MagneticWrap>
+
+          <MagneticWrap className="w-full sm:w-auto">
+            <AppleButton
+              variant="quiet-dark"
+              size="md"
+              href={SITE_CONFIG.msStoreUrl}
+              external
+              className="w-full sm:w-auto"
+            >
+              <MicrosoftStoreIcon className="h-4 w-4 shrink-0" />
+              <span>Microsoft Store</span>
+            </AppleButton>
+          </MagneticWrap>
+        </div>
+      </CinematicBlurSection>
     </section>
   );
 }

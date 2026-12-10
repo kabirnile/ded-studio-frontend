@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SHOWCASE_CAROUSEL_ITEMS } from "@/data/showcase";
 import { SmartVideo } from "@/components/SmartVideo";
+import { CinematicBlurSection } from "@/components/motion/CinematicBlurSection";
+import { BlurText } from "@/components/motion/BlurText";
 
 export function ShowcaseCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -11,7 +13,7 @@ export function ShowcaseCarousel() {
   const scrollTrack = (direction: "prev" | "next") => {
     const el = trackRef.current;
     if (!el) return;
-    const step = Math.min(el.clientWidth * 0.78, 520);
+    const step = Math.min(el.clientWidth * 0.72, 720);
     el.scrollBy({
       left: direction === "next" ? step : -step,
       behavior: "smooth",
@@ -19,84 +21,84 @@ export function ShowcaseCarousel() {
   };
 
   return (
-    <section id="showcase" className="relative scroll-mt-20 py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6D9EFD]">
-              Made with DED Studio
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Made for product demos, courses, tutorials, walkthroughs & social posts.
-            </h2>
-            <p className="mt-4 text-base text-slate-400 sm:text-lg">
-              Swipe or scroll through studio-ready recordings engineered with smooth auto-zooms,
-              crisp framing, and 60fps playback.
+    <section id="showcase" className="relative scroll-mt-20 py-10 sm:py-16">
+      <div className="mx-auto max-w-[1220px] px-4 sm:px-6">
+        <CinematicBlurSection className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-[680px]">
+            <BlurText
+              as="h2"
+              text="Built for demos, <em>courses</em>, and launches"
+              className="font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.028em] text-[#F5F5F7] sm:text-[44px] lg:text-[52px]"
+            />
+            <p className="mt-4 text-[15px] leading-[1.6] text-[#86868B] sm:text-[17px]">
+              Studio-ready Windows recordings crafted with automatic zooms, crisp framing, and 60fps
+              playback.
             </p>
           </div>
 
-          {/* Desktop Carousel Arrows */}
           <div className="hidden items-center gap-2.5 md:flex">
             <button
               type="button"
               onClick={() => scrollTrack("prev")}
               aria-label="Scroll showcase left"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-slate-200 transition-all hover:border-white/25 hover:bg-white/[0.1] hover:text-white active:scale-95"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.16] bg-[#141416] text-[#F5F5F7] transition-all duration-200 hover:border-white/[0.3] hover:bg-[#1E1E22] active:scale-95"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => scrollTrack("next")}
               aria-label="Scroll showcase right"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-slate-200 transition-all hover:border-white/25 hover:bg-white/[0.1] hover:text-white active:scale-95"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.16] bg-[#141416] text-[#F5F5F7] transition-all duration-200 hover:border-white/[0.3] hover:bg-[#1E1E22] active:scale-95"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-        </div>
+        </CinematicBlurSection>
       </div>
 
-      {/* Horizontal Touch-Swipeable Carousel Track */}
-      <div className="relative mt-10">
+      {/* Edge-to-edge frameless curved video track */}
+      <CinematicBlurSection plateau={[0.1, 0.9]} className="relative mt-10 sm:mt-14">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-16 bg-gradient-to-r from-black to-transparent md:block lg:w-28"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-16 bg-gradient-to-l from-black to-transparent md:block lg:w-28"
+        />
+
         <div
           ref={trackRef}
-          className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:px-6 lg:px-[max(2rem,calc((100vw-80rem)/2+2rem))]"
+          className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-2 sm:gap-8 sm:px-6 lg:px-[max(1.5rem,calc((100vw-1220px)/2+1.5rem))]"
         >
           {SHOWCASE_CAROUSEL_ITEMS.map((item) => (
             <article
               key={item.id}
-              className="obsidian-card obsidian-card-hover flex w-[84vw] max-w-[460px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl sm:w-[400px] lg:w-[450px]"
+              className="flex w-[88vw] shrink-0 snap-center flex-col sm:w-[640px] sm:snap-start lg:w-[760px]"
             >
               <SmartVideo
                 src={item.videoSrc}
                 poster={item.posterSrc}
                 ariaLabel={item.title}
                 aspectClass="aspect-video"
-                className="w-full border-b border-white/[0.07]"
+                radiusClass="rounded-[22px] sm:rounded-[30px]"
               />
-              <div className="flex flex-1 flex-col justify-between gap-3 p-5">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center rounded-full border border-[#6D9EFD]/25 bg-[#0052EE]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#8BB4FF]">
-                      {item.category}
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-500">
-                      {item.durationLabel} · 60fps
-                    </span>
-                  </div>
-                  <h3 className="mt-2.5 font-display text-lg font-bold tracking-tight text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
-                    {item.description}
-                  </p>
+              <div className="mt-4 px-1">
+                <div className="flex items-center gap-2.5 text-[12px] text-[#5C5C61]">
+                  <span>{item.category}</span>
+                  <span>·</span>
+                  <span>{item.durationLabel} · 60fps</span>
                 </div>
+                <h3 className="mt-1.5 font-display text-[20px] font-medium tracking-[-0.02em] text-[#F5F5F7] sm:text-[22px]">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-[14px] leading-[1.55] text-[#86868B]">{item.description}</p>
               </div>
             </article>
           ))}
         </div>
-      </div>
+      </CinematicBlurSection>
     </section>
   );
 }

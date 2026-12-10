@@ -1,21 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Manrope } from "next/font/google";
+import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import { SITE_CONFIG } from "@/config/site";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
+import { ScrollProgressBar } from "@/components/motion/ScrollProgressBar";
 
-const manrope = Manrope({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-manrope",
-  weight: ["500", "600", "700", "800"],
+  weight: "variable",
+  style: ["normal", "italic"],
+  axes: ["SOFT", "opsz"],
   display: "swap",
+  variable: "--font-fraunces",
 });
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -27,7 +32,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#050507",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
 };
@@ -35,11 +40,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.siteUrl),
   title: {
-    default: "DED Studio — Beautiful screen recordings for Windows, in minutes.",
+    default: "DED Studio — Make beautiful screen recordings for Windows",
     template: "%s · DED Studio",
   },
   description:
-    "Free & open-source screen recorder and motion studio for Windows 10 & 11 by Deducia, Inc. Automatic zoom, silky cursor animation, dynamic webcam bubbles, .deducia projects, and watermark-free 4K 60fps MP4/GIF exports.",
+    "Free & open-source screen recorder and motion studio for Windows 10 & 11 by Deducia, Inc. Automatic zoom, silky cursor animation, dynamic webcam bubbles, .deducia projects, and watermark-free 4K 60fps MP4 & GIF exports.",
   keywords: [
     "DED Studio",
     "Deducia",
@@ -61,7 +66,7 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_CONFIG.siteUrl,
     siteName: SITE_CONFIG.productName,
-    title: "DED Studio — Beautiful screen recordings for Windows, in minutes.",
+    title: "DED Studio — Make beautiful screen recordings for Windows",
     description:
       "Automatic zoom, silky cursor motion, dynamic webcam bubbles, and watermark-free 4K 60fps MP4 & GIF exports on Windows 10/11.",
     images: [
@@ -69,14 +74,14 @@ export const metadata: Metadata = {
         url: "/brand/og-cover.png",
         width: 1200,
         height: 630,
-        alt: "DED Studio — Beautiful screen recordings for Windows, in minutes.",
+        alt: "DED Studio — Make beautiful screen recordings for Windows",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     creator: SITE_CONFIG.xHandle,
-    title: "DED Studio — Beautiful screen recordings for Windows",
+    title: "DED Studio — Make beautiful screen recordings for Windows",
     description:
       "Free & open-source Windows screen recorder with auto-zoom, silky cursor motion, and 4K 60fps export.",
     images: ["/brand/og-cover.png"],
@@ -91,14 +96,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
+      className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
     >
-      <body className="min-h-screen bg-[#050507] font-sans text-slate-50 antialiased selection:bg-[#0052EE]/35 selection:text-white">
-        <Navbar />
-        <main className="relative flex min-h-screen flex-col overflow-x-clip">
-          {children}
-        </main>
-        <Footer />
+      <body className="min-h-screen bg-black font-sans text-[#F5F5F7] antialiased selection:bg-white/20 selection:text-white">
+        <SmoothScrollProvider>
+          <ScrollProgressBar />
+          <Navbar />
+          <main className="relative flex min-h-screen flex-col overflow-x-clip bg-black">
+            {children}
+          </main>
+          <Footer />
+        </SmoothScrollProvider>
       </body>
     </html>
   );

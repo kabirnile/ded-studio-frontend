@@ -1,30 +1,35 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Copy, ExternalLink, LifeBuoy, Mail, Send } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, ChevronDown, Copy, ExternalLink, Mail, Send } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { GitHubIcon, XSocialIcon } from "@/components/Icons";
+import { AppleButton } from "@/components/ui/AppleButton";
+import { CinematicBlurSection } from "@/components/motion/CinematicBlurSection";
+import { cn } from "@/lib/utils";
 
 const TROUBLESHOOTING_GUIDES = [
   {
-    title: "1. Recording Window / Screen Source Selection",
-    body: "DED Studio uses native Windows Graphics Capture (wgc-capture). If a browser or protected DRM window renders black during capture, disable hardware-protected media playback or capture the full monitor directly.",
+    title: "Recording Window / Screen Source Selection",
+    body: "DED Studio uses native Windows Graphics Capture (wgc-capture). If a protected DRM browser tab renders black during capture, disable hardware-protected media playback or capture the full display monitor directly.",
   },
   {
-    title: "2. Microphone & System Audio Sync",
-    body: "Ensure your default Windows playback and microphone sample rates match (48 kHz recommended) in Windows Sound Settings. Both streams record locally to separate tracks inside your .deducia project.",
+    title: "Microphone & System Audio Synchronization",
+    body: "Ensure your default Windows playback and microphone sample rates match (48 kHz recommended) in Windows Sound Settings. Both audio streams write locally to separate tracks inside your .deducia project.",
   },
   {
-    title: "3. SmartScreen Warning on Standalone .exe",
+    title: "SmartScreen Warning on Standalone .exe",
     body: "Verify the SHA-256 hash on /download against SHA256SUMS.txt, then click More info → Run anyway. Alternatively, install from the Microsoft Store (9P8V09H9G2SJ) with zero prompts.",
   },
   {
-    title: "4. Recovering & Opening .deducia Projects",
-    body: "Every project saves locally to disk as a .deducia workspace. Double-click any .deducia file in File Explorer or use Open Project inside DED Studio to restore trims, zooms, and overlays.",
+    title: "Recovering & Opening .deducia Projects",
+    body: "Every project saves locally to disk as a portable .deducia workspace. Double-click any .deducia file in File Explorer or choose Open Project inside DED Studio to restore trims, zooms, and overlays.",
   },
-];
+] as const;
 
 export function SupportClient() {
+  const [openGuide, setOpenGuide] = useState<number | null>(0);
   const [windowsVersion, setWindowsVersion] = useState("Windows 11 23H2 / 24H2 (x64)");
   const [installMethod, setInstallMethod] = useState("Direct Installer (.exe)");
   const [summary, setSummary] = useState("");
@@ -33,21 +38,32 @@ export function SupportClient() {
 
   const issueBody = useMemo(() => {
     return [
-      `**DED Studio Version:** v${SITE_CONFIG.version}`,
-      `**Install Channel:** ${installMethod}`,
-      `**OS Environment:** ${windowsVersion}`,
+      `DED Studio Version: v${SITE_CONFIG.version}`,
+      `Install Channel: ${installMethod}`,
+      `OS Environment: ${windowsVersion}`,
       "",
-      "**Issue Summary:**",
+      "Issue Summary:",
       summary.trim() || "(Describe what happened)",
       "",
-      "**Steps to Reproduce:**",
+      "Steps to Reproduce:",
       steps.trim() || "1. Open DED Studio\n2. Select display/window\n3. ...",
     ].join("\n");
   }, [installMethod, windowsVersion, summary, steps]);
 
+  const mailtoComposeUrl = useMemo(() => {
+    const subject = summary.trim()
+      ? `DED Studio Support: ${summary.trim().slice(0, 72)}`
+      : `DED Studio v${SITE_CONFIG.version} Support`;
+    const params = new URLSearchParams({
+      subject,
+      body: issueBody,
+    });
+    return `${SITE_CONFIG.mailtoUrl}?${params.toString()}`;
+  }, [issueBody, summary]);
+
   const githubIssueUrl = useMemo(() => {
     const params = new URLSearchParams({
-      title: summary.trim() ? `[Support] ${summary.trim().slice(0, 72)}` : "[Bug / Question] DED Studio v1.0.0",
+      title: summary.trim() ? `[Support] ${summary.trim().slice(0, 72)}` : "[Bug / Question] DED Studio",
       body: issueBody,
     });
     return `${SITE_CONFIG.issuesUrl}/new?${params.toString()}`;
@@ -58,30 +74,47 @@ export function SupportClient() {
       await navigator.clipboard.writeText(issueBody);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
-    } catch {}
+    } catch {
+      // Clipboard unavailable
+    }
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {/* Direct Support Channels */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <CinematicBlurSection plateau={[0.12, 0.88]} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <a
+          href={`${SITE_CONFIG.mailtoUrl}?subject=DED%20Studio%20Support`}
+          className="flex flex-col justify-between rounded-[24px] border border-white/[0.08] bg-[#111113] p-6 transition-colors duration-200 hover:border-white/[0.18]"
+        >
+          <div>
+            <Mail className="h-[19px] w-[19px] text-[#D1D1D6]" />
+            <h2 className="mt-4 font-sans text-[17px] font-medium text-[#F5F5F7]">Email Support</h2>
+            <p className="mt-1.5 text-[14px] leading-[1.55] text-[#86868B]">
+              Direct licensing, Store installation, or bug inquiries straight to {SITE_CONFIG.founderName}.
+            </p>
+          </div>
+          <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-[12px] text-[#D1D1D6]">
+            {SITE_CONFIG.supportEmail}
+          </span>
+        </a>
+
         <a
           href={SITE_CONFIG.issuesUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="obsidian-card obsidian-card-hover flex flex-col justify-between rounded-2xl p-6"
+          className="flex flex-col justify-between rounded-[24px] border border-white/[0.08] bg-[#111113] p-6 transition-colors duration-200 hover:border-white/[0.18]"
         >
           <div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-white">
-              <GitHubIcon className="h-5 w-5" />
-            </div>
-            <h2 className="mt-4 font-display text-lg font-bold text-white">GitHub Issues</h2>
-            <p className="mt-1.5 text-sm text-slate-400">
-              File bug reports, hardware capture logs, or feature requests publicly.
+            <GitHubIcon className="h-[19px] w-[19px] text-[#D1D1D6]" />
+            <h2 className="mt-4 font-sans text-[17px] font-medium text-[#F5F5F7]">GitHub Issues</h2>
+            <p className="mt-1.5 text-[14px] leading-[1.55] text-[#86868B]">
+              File bug reports, hardware capture logs, or public feature requests.
             </p>
           </div>
-          <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8BB4FF]">
-            Open kabirnile/ded-studio <ExternalLink className="h-3.5 w-3.5" />
+          <span className="mt-5 inline-flex items-center gap-1.5 text-[12px] text-[#D1D1D6]">
+            <span>kabirnile/ded-studio</span>
+            <ExternalLink className="h-3.5 w-3.5" />
           </span>
         </a>
 
@@ -89,89 +122,104 @@ export function SupportClient() {
           href={SITE_CONFIG.xUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="obsidian-card obsidian-card-hover flex flex-col justify-between rounded-2xl p-6"
+          className="flex flex-col justify-between rounded-[24px] border border-white/[0.08] bg-[#111113] p-6 transition-colors duration-200 hover:border-white/[0.18]"
         >
           <div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-white">
-              <XSocialIcon className="h-5 w-5" />
-            </div>
-            <h2 className="mt-4 font-display text-lg font-bold text-white">
+            <XSocialIcon className="h-[18px] w-[18px] text-[#D1D1D6]" />
+            <h2 className="mt-4 font-sans text-[17px] font-medium text-[#F5F5F7]">
               Direct on X ({SITE_CONFIG.xHandle})
             </h2>
-            <p className="mt-1.5 text-sm text-slate-400">
-              Follow product updates, demo tips, or send quick feedback straight to {SITE_CONFIG.founderName}.
+            <p className="mt-1.5 text-[14px] leading-[1.55] text-[#86868B]">
+              Follow release updates, demo tips, or send quick feedback on X.
             </p>
           </div>
-          <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8BB4FF]">
-            Message on X <ExternalLink className="h-3.5 w-3.5" />
+          <span className="mt-5 inline-flex items-center gap-1.5 text-[12px] text-[#D1D1D6]">
+            <span>Message {SITE_CONFIG.xHandle}</span>
+            <ExternalLink className="h-3.5 w-3.5" />
           </span>
         </a>
+      </CinematicBlurSection>
 
-        <a
-          href={`mailto:${SITE_CONFIG.supportEmail}?subject=DED%20Studio%20v1.0.0%20Support`}
-          className="obsidian-card obsidian-card-hover flex flex-col justify-between rounded-2xl p-6"
-        >
-          <div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-white">
-              <Mail className="h-5 w-5" />
-            </div>
-            <h2 className="mt-4 font-display text-lg font-bold text-white">Email Support</h2>
-            <p className="mt-1.5 text-sm text-slate-400">
-              Need direct licensing, Store, or enterprise installation help? Write to our founder directly.
-            </p>
-          </div>
-          <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#8BB4FF]">
-            {SITE_CONFIG.supportEmail}
-          </span>
-        </a>
-      </div>
+      {/* Hairline Troubleshooting Accordion */}
+      <CinematicBlurSection plateau={[0.12, 0.88]} className="rounded-[28px] border border-white/[0.08] bg-[#0D0D0F] p-7 sm:p-9">
+        <h2 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#F5F5F7]">
+          Troubleshooting guides
+        </h2>
 
-      {/* Troubleshooting Guides */}
-      <div className="obsidian-card rounded-3xl p-6 sm:p-8">
-        <div className="flex items-center gap-2.5">
-          <LifeBuoy className="h-5 w-5 text-[#6D9EFD]" />
-          <h2 className="font-display text-2xl font-bold text-white">Troubleshooting Guides</h2>
+        <div className="mt-6 border-b border-white/[0.08]">
+          {TROUBLESHOOTING_GUIDES.map((guide, idx) => {
+            const isOpen = openGuide === idx;
+            return (
+              <div key={guide.title} className="border-t border-white/[0.08]">
+                <button
+                  type="button"
+                  onClick={() => setOpenGuide(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  className="flex min-h-[56px] w-full items-center justify-between gap-4 py-4 text-left"
+                >
+                  <span className="font-sans text-[15px] font-medium text-[#F5F5F7] sm:text-[16px]">
+                    {guide.title}
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      "h-4 w-4 shrink-0 text-[#86868B] transition-transform duration-300",
+                      isOpen ? "rotate-180 text-[#F5F5F7]" : ""
+                    )}
+                  />
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0, filter: "blur(6px)" }}
+                      animate={{ height: "auto", opacity: 1, filter: "blur(0px)" }}
+                      exit={{ height: 0, opacity: 0, filter: "blur(6px)" }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <p className="pb-4 pr-6 text-[14px] leading-[1.6] text-[#86868B]">
+                        {guide.body}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
-        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {TROUBLESHOOTING_GUIDES.map((guide) => (
-            <div
-              key={guide.title}
-              className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5"
-            >
-              <h3 className="font-display text-base font-bold text-white">{guide.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{guide.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      </CinematicBlurSection>
 
-      {/* Interactive Issue Report Builder */}
-      <div className="obsidian-card rounded-3xl p-6 sm:p-8">
-        <h2 className="font-display text-2xl font-bold text-white">Issue Report Builder</h2>
-        <p className="mt-2 text-sm text-slate-400">
-          Generate a clean diagnostic report to paste into GitHub Issues or send via email.
+      {/* Structured Support Email & Issue Composer */}
+      <CinematicBlurSection plateau={[0.12, 0.88]} className="rounded-[28px] border border-white/[0.08] bg-[#111113] p-7 sm:p-9">
+        <h2 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#F5F5F7]">
+          Compose support report
+        </h2>
+        <p className="mt-1.5 text-[14px] text-[#86868B]">
+          Send a structured diagnostic note straight to{" "}
+          <span className="font-mono text-[#D1D1D6]">{SITE_CONFIG.supportEmail}</span> or open a
+          pre-filled GitHub issue.
         </p>
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label className="mb-1.5 block text-[12px] font-medium text-[#D1D1D6]">
               Windows Version
             </label>
             <input
               type="text"
               value={windowsVersion}
               onChange={(e) => setWindowsVersion(e.target.value)}
-              className="h-11 w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#0052EE]"
+              className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#0A0A0B] px-3.5 text-[14px] text-[#F5F5F7] focus:border-white/35 focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label className="mb-1.5 block text-[12px] font-medium text-[#D1D1D6]">
               Install Channel
             </label>
             <select
               value={installMethod}
               onChange={(e) => setInstallMethod(e.target.value)}
-              className="h-11 w-full rounded-xl border border-white/12 bg-[#0c0e16] px-3.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#0052EE]"
+              className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#0A0A0B] px-3.5 text-[14px] text-[#F5F5F7] focus:border-white/35 focus:outline-none"
             >
               <option value="Direct Installer (.exe)">Direct Installer (.exe)</option>
               <option value="Microsoft Store (MSIX)">Microsoft Store (MSIX)</option>
@@ -182,7 +230,7 @@ export function SupportClient() {
 
         <div className="mt-4 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label className="mb-1.5 block text-[12px] font-medium text-[#D1D1D6]">
               Short Summary
             </label>
             <input
@@ -190,52 +238,47 @@ export function SupportClient() {
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="e.g., 4K MP4 export stops at 85% with NVIDIA encoder"
-              className="h-11 w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0052EE]"
+              className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#0A0A0B] px-3.5 text-[14px] text-[#F5F5F7] placeholder:text-[#5C5C61] focus:border-white/35 focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label className="mb-1.5 block text-[12px] font-medium text-[#D1D1D6]">
               Steps to Reproduce
             </label>
             <textarea
               rows={4}
               value={steps}
               onChange={(e) => setSteps(e.target.value)}
-              placeholder="1. Open DED Studio&#10;2. Select window...&#10;3. Click Export MP4..."
-              className="w-full rounded-xl border border-white/12 bg-white/[0.04] p-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0052EE]"
+              placeholder={"1. Open DED Studio\n2. Select window...\n3. Click Export MP4..."}
+              className="w-full rounded-xl border border-white/[0.1] bg-[#0A0A0B] p-3.5 text-[14px] text-[#F5F5F7] placeholder:text-[#5C5C61] focus:border-white/35 focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <a
-            href={githubIssueUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#0052EE] px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(0,82,238,0.4)] hover:bg-[#2B70FF]"
-          >
-            <Send className="h-4 w-4" />
-            <span>Open Pre-Filled GitHub Issue</span>
-          </a>
-          <button
-            type="button"
-            onClick={copyReport}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] px-5 py-3 text-sm font-medium text-slate-200 hover:bg-white/[0.1]"
-          >
+        <div className="mt-6 flex flex-wrap gap-3">
+          <AppleButton variant="solid-dark" size="md" href={mailtoComposeUrl}>
+            <Mail className="h-4 w-4 shrink-0" />
+            <span>Email {SITE_CONFIG.supportEmail}</span>
+          </AppleButton>
+          <AppleButton variant="quiet-dark" size="md" href={githubIssueUrl} external>
+            <Send className="h-3.5 w-3.5 shrink-0" />
+            <span>Open GitHub Issue</span>
+          </AppleButton>
+          <AppleButton variant="quiet-dark" size="md" onClick={copyReport}>
             {copied ? (
               <>
-                <Check className="h-4 w-4 text-emerald-400" />
-                <span>Copied Markdown Report!</span>
+                <Check className="h-3.5 w-3.5 shrink-0" />
+                <span>Copied</span>
               </>
             ) : (
               <>
-                <Copy className="h-4 w-4" />
-                <span>Copy Markdown Report</span>
+                <Copy className="h-3.5 w-3.5 shrink-0" />
+                <span>Copy Report</span>
               </>
             )}
-          </button>
+          </AppleButton>
         </div>
-      </div>
+      </CinematicBlurSection>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Heart } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { UpiDonationSection } from "@/components/UpiDonationSection";
+import { BlurText } from "@/components/motion/BlurText";
 
 export const metadata: Metadata = {
   title: "Donate ₹50 via UPI",
@@ -10,18 +10,20 @@ export const metadata: Metadata = {
 
 export default function DonatePage() {
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:px-8">
-      <div className="mx-auto max-w-2xl text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#6D9EFD]/25 bg-[#0052EE]/10 px-3.5 py-1 text-xs font-medium text-[#8BB4FF]">
-          <Heart className="h-3.5 w-3.5 fill-[#6D9EFD]/40 text-[#6D9EFD]" />
-          Fuel Independent Windows Software
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Support DED Studio with ₹50
-        </h1>
-        <p className="mt-4 text-base text-slate-300 sm:text-lg">
-          DED Studio will always stay free and watermark-free. Scan the QR code below or tap to
-          pay directly in any Indian UPI app.
+    <div className="mx-auto w-full max-w-[1140px] px-4 pb-24 pt-24 sm:px-6 sm:pt-28">
+      <div className="mx-auto mb-12 max-w-[640px] text-center">
+        <p className="text-[12px] tracking-[0.04em] text-[#5C5C61]">
+          Independent Windows Software
+        </p>
+        <BlurText
+          as="h1"
+          priority
+          text="Support DED Studio with <em>₹50</em>"
+          className="mt-3 font-display text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F5F7] sm:text-[52px]"
+        />
+        <p className="mt-4 text-[15px] leading-[1.6] text-[#86868B] sm:text-[17px]">
+          DED Studio will always remain free and watermark-free. Scan the QR code or tap to pay
+          directly in any Indian UPI app.
         </p>
       </div>
 

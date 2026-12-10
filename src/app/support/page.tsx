@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
 import { SupportClient } from "@/components/SupportClient";
 import { UpiDonationSection } from "@/components/UpiDonationSection";
+import { BlurText } from "@/components/motion/BlurText";
 
 export const metadata: Metadata = {
   title: "Support & Help Center",
   description:
-    "Troubleshooting guides, GitHub issue reporting, X support (@deducia_kabir), and founder contact for DED Studio.",
+    "Troubleshooting guides, direct email support (kabirnile@gmail.com), GitHub issue reporting, and X support (@deducia_kabir) for DED Studio.",
 };
 
 export default function SupportPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16 lg:px-8">
-      <div className="mx-auto max-w-3xl text-center">
-        <span className="inline-flex items-center rounded-full border border-[#6D9EFD]/25 bg-[#0052EE]/10 px-3.5 py-1 text-xs font-medium text-[#8BB4FF]">
-          DED Studio Help & Support
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-          How can we help?
-        </h1>
-        <p className="mt-4 text-base text-slate-300 sm:text-lg">
-          Quick Windows capture troubleshooting, direct developer contact on X, and GitHub issue
+    <div className="mx-auto w-full max-w-[1060px] px-4 pb-24 pt-24 sm:px-6 sm:pt-28">
+      <div className="mx-auto max-w-[660px] text-center">
+        <p className="text-[12px] tracking-[0.04em] text-[#5C5C61]">DED Studio Support</p>
+        <BlurText
+          as="h1"
+          priority
+          text="How can we <em>help?</em>"
+          className="mt-3 font-display text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F5F7] sm:text-[52px]"
+        />
+        <p className="mt-4 text-[15px] leading-[1.6] text-[#86868B] sm:text-[17px]">
+          Windows capture troubleshooting, direct developer email support, and GitHub issue
           reporting.
         </p>
       </div>
@@ -28,7 +30,7 @@ export default function SupportPage() {
         <SupportClient />
       </div>
 
-      <div className="mt-12">
+      <div className="mt-20">
         <UpiDonationSection id="support-donate" />
       </div>
     </div>
